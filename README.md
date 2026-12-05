@@ -1,41 +1,51 @@
-# AI Social Growth Studio
+# Video Studio — fichiers supplémentaires (backend)
 
-A self-hostable web app that turns a prompt into a narrated vertical video draft:
-- AI writes an original short-form script and scene plan.
-- OpenAI generates scene images and a voice-over.
-- FFmpeg assembles a 9:16 MP4 with subtitles.
-- User downloads/reviews the result before publishing.
+Ce paquet ajoute un backend API indépendant dans le dossier `backend/`.
+Il est volontairement isolé pour éviter d'écraser les 7 fichiers déjà présents dans ton dépôt.
 
-## Important reality check
-This repository provides a working AI video-*draft* generator. It creates videos from generated still images with motion effects, narration and subtitles. It does **not** generate continuous cinematic video footage. That requires a separate video-generation provider and usually incurs additional usage charges.
+## Ce que cette première extension fait réellement
+- API FastAPI avec vérification de santé (`/health`).
+- Création d'un script vidéo structuré à partir d'un sujet.
+- Génération d'une narration audio avec Edge TTS.
+- Création d'un MP4 vertical 9:16 avec cartes visuelles, narration et sous-titres simples via FFmpeg.
+- Les fonctions OpenAI sont facultatives : sans clé, le backend utilise un script de base.
 
-Publishing and analytics are deliberately not falsely advertised as turnkey: YouTube, Meta and TikTok require developer applications, OAuth, permissions, review/approval and platform-specific upload flows. Connect those after generation works. Never paste API secrets into the browser or commit `.env`.
+**Limite importante :** cette extension ne connecte pas encore les comptes sociaux et ne génère pas encore des scènes vidéo photoréalistes. Ces étapes nécessitent des fournisseurs IA, des clés API et des autorisations propres à chaque plateforme.
 
-## Run locally
-1. Install Node.js 20+ and FFmpeg.
-2. Copy `.env.example` to `.env.local`.
-3. Add your OpenAI API key.
-4. Run `npm install` then `npm run dev`.
-5. Open http://localhost:3000.
+## Installation
+1. Décompresse ce ZIP.
+2. Dans GitHub, ouvre ton dépôt `video-studio`.
+3. Fais `Add file` → `Upload files`.
+4. Dépose le dossier `backend` et le fichier `.gitignore` à la racine du dépôt. Tu peux aussi déposer ce README.
+5. Clique `Commit changes`.
 
-## Deploy
-Use a Node hosting service that supports FFmpeg and long-running requests (for example a container service). GitHub Pages is static hosting and cannot run this backend. The included Dockerfile installs FFmpeg. Configure `OPENAI_API_KEY` as a server-side environment secret.
+## Démarrage local (Windows)
+Installe Python 3.11+ et FFmpeg, puis dans un terminal ouvert dans `backend` :
 
-For production, move generation into a background job queue and store outputs in S3-compatible object storage. The local `public/generated` directory is suitable only for testing and ephemeral deployments.
+```bash
+python -m venv .venv
+.venv\\Scripts\\activate
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn app.main:app --reload
+```
 
-## Cost and safety
-Image generation and text-to-speech are API usage and are not guaranteed free. Each video generates multiple images plus one audio file. Start with a short test and monitor OpenAI usage limits. The app validates duration (60–90 seconds), caps scene count, and does not publish automatically.
+Ouvre ensuite `http://127.0.0.1:8000/docs`.
 
-## Publishing roadmap
-- YouTube: implement OAuth 2.0 and YouTube Data API `videos.insert`; request only required scopes.
-- Facebook/Instagram: Meta Graph API publishing requires an eligible Page/Professional account, access tokens and app permissions. Reels publishing is a multi-step container/publish workflow.
-- TikTok: Content Posting API requires an app, OAuth scopes and often audit/approval; direct posting availability is not guaranteed for an unreviewed app.
-- Analytics: use each platform's approved insights APIs; metrics and retention availability differ by platform.
+## Configuration facultative d'OpenAI
+Ajoute ta clé dans `backend/.env` :
+`OPENAI_API_KEY=ta_cle`
+Ne publie jamais ce fichier `.env` sur GitHub.
 
-Add an explicit review/approval screen before any public post. Keep OAuth tokens encrypted at rest, provide disconnect/delete controls, and comply with platform policies.
+## Générer une vidéo
+Depuis la page `/docs`, utilise `POST /videos/generate` avec :
 
-## Project structure
-- `app/page.tsx`: user interface
-- `app/api/generate/route.ts`: generation endpoint
-- `lib/video.ts`: FFmpeg rendering
-- `lib/schema.ts`: request validation
+```json
+{
+  "topic": "5 habitudes pour mieux gérer son argent",
+  "language": "pt-BR",
+  "duration_seconds": 60
+}
+```
+
+Le MP4 est créé dans `backend/generated/`.

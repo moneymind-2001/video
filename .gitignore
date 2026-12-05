@@ -1,7 +1,8 @@
-node_modules
-.next
 .env
-.env.local
-public/generated/*
-!public/generated/.gitkeep
-*.log
+.venv/
+__pycache__/
+*.py[cod]
+backend/.venv/
+backend/.env
+backend/generated/*
+!backend/generated/.gitkeep
